@@ -8,15 +8,13 @@ MAX_ATTEMPTS = 3
 
 def is_retryable(status_code: int) -> bool:
     """Return True if a request with this status code is worth retrying."""
+    # 429 Too Many Requests,
+    # #500 Internal Server Error,
+    # #502 Bad Gateway,
+    # #503 Service Unavailable,
+    # #504 Gateway Timeout
+    #  -> Temporary server errors that may succeed if retried.
     return status_code in {408, 429, 500, 502, 503, 504}  # 408 Request Timeout
-
-
-# 429 Too Many Requests,
-# #500 Internal Server Error,
-# #502 Bad Gateway,
-# #503 Service Unavailable,
-# #504 Gateway Timeout
-#  -> Temporary server errors that may succeed if retried.
 
 
 def get_json(url: str) -> dict[str, Any]:
@@ -36,4 +34,4 @@ def get_json(url: str) -> dict[str, Any]:
             if attempt >= MAX_ATTEMPTS - 1:
                 raise
             time.sleep(2**attempt)  # Exponential backoff
-    raise RuntimeError(f"Unreachable: the loop alwasy return or raises")
+    raise RuntimeError("Unreachable: the loop alwasy return or raises")
