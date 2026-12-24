@@ -111,10 +111,6 @@ _Coming soon: e.g. what % of junior-titled backend roles actually require 3+ yea
 - [ ] **Week 5**: Ghost score, dbt models, FastAPI endpoints, run the eval
 - [ ] **Week 6**: Deploy to AWS with Terraform (EC2, RDS, S3), GitHub Actions CI, final README numbers
 
-### Related projects
-- **Tollgate**: a cost-aware LLM gateway (caching, rate limits, failover, PII redaction). GhostBoard's LLM calls will route through it.
-- **Pager**: an AI on-call agent that diagnoses outages in GhostBoard and Tollgate.
-
 ---
 
 ## License
