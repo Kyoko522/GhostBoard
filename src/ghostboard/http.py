@@ -17,16 +17,13 @@ def is_retryable(status_code: int) -> bool:
     return status_code in {408, 429, 500, 502, 503, 504}  # 408 Request Timeout
 
 
-def get_json(url: str) -> dict[str, Any]:
+def get_json(url: str) -> Any:
     """Fetch JSON data from a URL with retry logic."""
     for attempt in range(MAX_ATTEMPTS):
         try:
             response = httpx.get(url)
             response.raise_for_status()
-            data: dict[str, Any] = (
-                response.json()
-            )  # label telling data should be a dictionary with string keys
-            return data
+            return response.json()
         except httpx.HTTPError as e:
             if isinstance(e, httpx.HTTPStatusError) and not is_retryable(e.response.status_code):
                 # Non-retryable error, will not retry
