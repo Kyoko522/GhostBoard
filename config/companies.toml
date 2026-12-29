@@ -1,0 +1,103 @@
+# Companies to fetch each day.
+# ats: which job-board system they use (greenhouse or lever)
+# slug: the company's name in that system's URL
+
+[[companies]]
+name = "Stripe"
+ats = "greenhouse"
+slug = "stripe"
+
+[[companies]]
+name = "Airbnb"
+ats = "greenhouse"
+slug = "airbnb"
+
+[[companies]]
+name = "Databricks"
+ats = "greenhouse"
+slug = "databricks"
+
+[[companies]]
+name = "Cloudflare"
+ats = "greenhouse"
+slug = "cloudflare"
+
+[[companies]]
+name = "Datadog"
+ats = "greenhouse"
+slug = "datadog"
+
+[[companies]]
+name = "Figma"
+ats = "greenhouse"
+slug = "figma"
+
+[[companies]]
+name = "Discord"
+ats = "greenhouse"
+slug = "discord"
+
+[[companies]]
+name = "Reddit"
+ats = "greenhouse"
+slug = "reddit"
+
+[[companies]]
+name = "Robinhood"
+ats = "greenhouse"
+slug = "robinhood"
+
+[[companies]]
+name = "Coinbase"
+ats = "greenhouse"
+slug = "coinbase"
+
+[[companies]]
+name = "MongoDB"
+ats = "greenhouse"
+slug = "mongodb"
+
+[[companies]]
+name = "GitLab"
+ats = "greenhouse"
+slug = "gitlab"
+
+[[companies]]
+name = "Palantir"
+ats = "lever"
+slug = "palantir"
+
+[[companies]]
+name = "Veeva"
+ats = "lever"
+slug = "veeva"
+
+[[companies]]
+name = "Zoox"
+ats = "lever"
+slug = "zoox"
+
+[[companies]]
+name = "Gopuff"
+ats = "lever"
+slug = "gopuff"
+
+[[companies]]
+name = "Ro"
+ats = "lever"
+slug = "ro"
+
+[[companies]]
+name = "Wealthfront"
+ats = "lever"
+slug = "wealthfront"
+
+[[companies]]
+name = "Outreach"
+ats = "lever"
+slug = "outreach"
+
+[[companies]]
+name = "Belvedere Trading"
+ats = "lever"
+slug = "belvederetrading"
