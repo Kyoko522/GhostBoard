@@ -47,3 +47,14 @@ def test_get_json_does_not_retry_404(monkeypatch: pytest.MonkeyPatch) -> None:
 
     with pytest.raises(httpx.HTTPStatusError):
         get_json("https://example.com")
+
+
+def test_get_json_raises_after_max_attempts(monkeypatch: pytest.MonkeyPatch) -> None:
+    replies = [make_response(503), make_response(503), make_response(503)]
+    monkeypatch.setattr("httpx.get", lambda url: replies.pop(0))
+    monkeypatch.setattr("time.sleep", lambda seconds: None)  # Avoid actual sleep during tests
+
+    with pytest.raises(httpx.HTTPStatusError):
+        get_json("https://example.com")
+
+    assert replies == []  # Ensure all replies were consumed
