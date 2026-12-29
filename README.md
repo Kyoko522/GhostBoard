@@ -48,6 +48,52 @@ The pipeline is **idempotent**: rerunning any day produces no duplicate data.
 
 ---
 
+## System design
+
+This section covers what is built so far. The diagram above shows the target architecture.
+
+### Data flow today
+
+```
+config/companies.toml          20 companies (12 Greenhouse, 8 Lever)
+        │
+        ▼
+ghostboard-ingest              ingest.py: one board at a time, failures isolated
+        │
+        ├─ boards.py           builds the URL for each job-board system
+        ├─ http.py             GET with retries and exponential backoff
+        └─ storage.py          writes the raw JSON
+        │
+        ▼
+data/raw/date=YYYY-MM-DD/<ats>/<slug>.json
+        │
+        ▼  (in progress)
+PostgreSQL                     companies, postings
+```
+
+### Design decisions
+
+| Decision | Why | Tradeoff |
+|---|---|---|
+| **Retry only temporary failures** (timeouts, connection errors, 408, 429, 500, 502, 503, 504), up to 3 attempts with 1s and 2s waits | Waiting can't fix a 404, and constant retries add load to a struggling server | Ignores `Retry-After` and adds no jitter, which is acceptable at 20 boards a day |
+| **Isolate failures per board** | One broken board must not stop the others. Failures are logged, and the command exits with code 1 so a scheduler can detect them | A run can partly succeed, so later steps must handle missing boards |
+| **A missing raw file means "unknown", not "no jobs"** | Otherwise an outage would look like every posting closing at once | Closings are detected late when a board can't be fetched |
+| **Store raw JSON before parsing** | A parsing bug can be fixed and rerun on the original data. Past days can't be fetched again | Uses more storage |
+| **Partition raw files by date first** | The pipeline loads or reruns one day at a time, and the layout maps directly to S3 | Reading one company's history touches many folders |
+| **One file per board per day** | Rerunning a day replaces files instead of duplicating them (idempotent) | Only the latest fetch of each day is kept |
+| **Fetch boards one at a time** | Simple and gentle on the APIs | Slower than fetching in parallel |
+
+### Database design
+
+Defined in [`sql/schema.sql`](sql/schema.sql).
+
+- **`companies`** is unique on `(ats, slug)`, because the same slug can exist in both systems.
+- **`postings`** is unique on `(company_id, external_id)`, so loading the same day twice can't create duplicates.
+- **`external_id` is `TEXT`**, because Greenhouse uses numbers and Lever uses UUIDs.
+- **`closed_at` is nullable**: empty means the posting is still open.
+
+---
+
 ## Tech stack
 
 | Layer | Tools |
@@ -63,7 +109,7 @@ The pipeline is **idempotent**: rerunning any day produces no duplicate data.
 
 ---
 
-## Data model (initial)
+## Data model (target)
 
 - `companies`: id, name, ats (greenhouse/lever), board_slug
 - `postings`: id, company_id, external_id, title, location, url, first_seen_at, last_seen_at, closed_at, repost_count
@@ -75,15 +121,32 @@ The pipeline is **idempotent**: rerunning any day produces no duplicate data.
 
 ## Getting started
 
+Requires [uv](https://docs.astral.sh/uv/) and Docker.
+
 ```bash
-git clone https://github.com/<your-username>/ghostboard.git
-cd ghostboard
-cp .env.example .env        # add your LLM API key and AWS settings
-docker compose up -d        # Postgres + Airflow + API
+git clone https://github.com/Kyoko522/GhostBoard.git
+cd GhostBoard
+uv sync                     # install dependencies
+uv run ghostboard-ingest    # fetch all boards into data/raw/
 ```
 
-- Airflow UI: http://localhost:8080
-- API docs: http://localhost:8000/docs
+Start the local database and create the tables:
+
+```bash
+docker compose up -d --wait
+docker compose exec -T postgres psql -U ghostboard -d ghostboard < sql/schema.sql
+```
+
+Run the checks:
+
+```bash
+uv run pytest
+uv run ruff check .
+uv run ruff format --check .
+uv run mypy
+```
+
+Airflow and the API will be added to Docker Compose in later weeks.
 
 ---
 
