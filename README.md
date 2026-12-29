@@ -104,7 +104,7 @@ _Coming soon: e.g. what % of junior-titled backend roles actually require 3+ yea
 
 ## Roadmap
 
-- [ ] **Week 1**: Fetch postings for 20 companies from Greenhouse and Lever with retries and logging
+- [x] **Week 1**: Fetch postings for 20 companies from Greenhouse and Lever with retries and logging
 - [ ] **Week 2**: Postgres schema, idempotent loads, content hashing, change tracking
 - [ ] **Week 3**: LLM extraction with Pydantic validation and retries, pytest tests, start the labeled eval set
 - [ ] **Week 4**: Airflow DAG (ingest → S3 → Postgres → extract) in Docker Compose
