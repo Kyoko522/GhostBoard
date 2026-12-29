@@ -5,12 +5,7 @@ README.md is the source of truth for scope, architecture, and roadmap. Read it f
 ## About me
 Recent CS grad with no professional experience, targeting backend, AI and cloud roles, and later data engineering. No frontend.
 
-I'm building 3 connected portfolio projects over ~15 weeks:
-1. **GhostBoard** (weeks 1-6): this repo
-2. **Tollgate** (weeks 7-11): an LLM gateway that GhostBoard's LLM calls will route through
-3. **Pager** (weeks 12-15): an AI on-call agent that monitors both
-
-Alongside: NeetCode 150, AWS Solutions Architect Associate around week 10, applying from week 8.
+This repo, GhostBoard, is my portfolio project and the only focus here.
 
 ## Working with me
 My goal is to learn and be able to explain every line in an interview.
